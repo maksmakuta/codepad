@@ -4,7 +4,11 @@
 
 #include <print>
 
-int main(){
+#include "codepad/App.hpp"
+
+int main(const int argc, const char** argv){
+    auto app = codepad::App();
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::println("SDL_Init failed: {}", SDL_GetError());
         return 1;
@@ -38,6 +42,8 @@ int main(){
     SDL_GL_MakeCurrent(window, gl_context);
     SDL_GL_SetSwapInterval(1);
 
+    app.onInit(argc,argv);
+
     Uint64 last_counter = SDL_GetPerformanceCounter();
     const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
 
@@ -47,8 +53,11 @@ int main(){
         const float dt = static_cast<float>(static_cast<double>(now - last_counter) / freq);
         last_counter = now;
 
+        app.onUpdate(dt);
+
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
+            app.onEvent(event);
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
             }
@@ -62,9 +71,11 @@ int main(){
         glViewport(0, 0, fb_w, fb_h);
         glClearColor(0.10f, 0.12f, 0.16f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
-
+        app.onDraw();
         SDL_GL_SwapWindow(window);
     }
+
+    app.onDestroy();
 
     SDL_GL_DestroyContext(gl_context);
     SDL_DestroyWindow(window);

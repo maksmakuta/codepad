@@ -12,7 +12,8 @@ find_package(PkgConfig QUIET)
 pkg_check_modules(EPOXY IMPORTED_TARGET epoxy)
 
 add_executable(codepad
-     src/main.cpp
+	src/codepad/App.cpp
+   	src/main.cpp
 )
 
 target_include_directories(codepad PRIVATE src)
